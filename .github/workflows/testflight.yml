@@ -1,0 +1,27 @@
+# Sends a signed build to TestFlight. Run it by hand after adding the four
+# repository secrets listed in store/SUBMIT.md.
+name: Send to TestFlight
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: npm ci && npm test && npm run build && npm run ios
+      - name: Archive and upload
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          KEY: ${{ secrets.ASC_KEY_P8 }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          k="$RUNNER_TEMP/key.p8"; printf '%s' "$KEY" > "$k"
+          auth=(-allowProvisioningUpdates -authenticationKeyPath "$k" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS' -archivePath out.xcarchive DEVELOPMENT_TEAM="$TEAM" CODE_SIGN_IDENTITY="Apple Development" CURRENT_PROJECT_VERSION=${{ github.run_number }} "${auth[@]}" -quiet archive
+          /usr/libexec/PlistBuddy -c "Add :method string app-store-connect" -c "Add :destination string upload" -c "Add :teamID string $TEAM" export.plist
+          xcodebuild -exportArchive -archivePath out.xcarchive -exportOptionsPlist export.plist -exportPath out "${auth[@]}"
+          rm -f "$k"
