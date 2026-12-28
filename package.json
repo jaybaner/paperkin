@@ -1,0 +1,26 @@
+{
+  "name": "paperkin",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Family trip check: visa days, passports and residence permits in one private iPhone app.",
+  "scripts": {
+    "build": "esbuild src/native.js --bundle --minify --format=iife --outfile=docs/app/native.js",
+    "test": "node --test tests/engine.test.mjs",
+    "test:screens": "python3 tests/screens.py",
+    "ios": "npx cap add ios && node scripts/ios-setup.mjs && npx cap sync ios"
+  },
+  "dependencies": {
+    "@capacitor/core": "9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/ios": "9.2.1",
+    "@capacitor/local-notifications": "9.0.1",
+    "@capacitor/share": "^9.0.0",
+    "@capgo/native-purchases": "9.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "esbuild": "^0.28.2",
+    "sharp": "^0.35.6"
+  }
+}

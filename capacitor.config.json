@@ -1,0 +1,6 @@
+{
+  "appId": "com.jaybanerjee.paperkin",
+  "appName": "Paperkin",
+  "webDir": "docs/app",
+  "ios": { "contentInset": "never", "backgroundColor": "#eef1f5" }
+}
